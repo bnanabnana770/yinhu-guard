@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>银狐卫士 · 已拦截</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+    font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:#f1f3f4;color:#202124}
+  .card{background:#fff;max-width:620px;border-radius:12px;padding:32px;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+  .icon{font-size:48px;text-align:center}
+  h1{font-size:20px;text-align:center;margin:10px 0 4px}
+  .level{text-align:center;font-weight:600;margin-bottom:16px}
+  .high{color:#d93025}.medium{color:#f29900}.low{color:#1a73e8}
+  .host{word-break:break-all;background:#f8f9fa;padding:8px 10px;border-radius:6px;margin:8px 0}
+  ul{margin:8px 0 16px;padding-left:22px}
+  .btns{display:flex;gap:10px;flex-wrap:wrap}
+  button{padding:9px 16px;border-radius:6px;border:1px solid #dadce0;background:#fff;cursor:pointer}
+  button.primary{background:#1a73e8;color:#fff;border-color:#1a73e8}
+  .tip{margin-top:16px;font-size:12px;color:#80868b}
+  a{color:#80868b}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon">🛡</div>
+  <h1>银狐卫士已拦截该网站</h1>
+  <div class="level" id="level"></div>
+  <div>目标地址：</div>
+  <div class="host" id="host"></div>
+  <div>拦截原因：</div>
+  <ul id="reasons"></ul>
+  <div class="btns">
+    <button onclick="goBack()">返回上一页</button>
+    <button id="allowBtn" class="primary" style="display:none">信任此站点并继续</button>
+    <button id="contBtn" style="display:none">本次继续访问</button>
+    <button onclick="location.href='chrome://newtab/'">打开新标签页</button>
+  </div>
+  <div class="tip">银狐木马常借「裁员名单/薪资调整/发票」等钓鱼链接诱导下载 exe 投递，请勿运行来路不明的程序。<br>
+  如确为误报，可点击「信任此站点并继续」，或反馈给管理员更新规则库。</div>
+</div>
+<script>
+  var p = new URLSearchParams(location.search);
+  var level = p.get('level') || 'unknown';
+  var host = p.get('host') || '';
+  var LABEL = { high: '高风险', medium: '中风险', low: '低风险', none: '无风险', unknown: '未定' };
+  document.getElementById('level').textContent = LABEL[level] || '未定';
+  document.getElementById('level').className = 'level ' + level;
+  document.getElementById('host').textContent = p.get('url') || '(未知)';
+  var ul = document.getElementById('reasons');
+  (p.get('reason') || '').split('|').forEach(function (r) {
+    if (!r) return; var li = document.createElement('li'); li.textContent = r; ul.appendChild(li);
+  });
+  function goBack() { if (history.length > 1) history.back(); else location.href = 'chrome://newtab/'; }
+  var target = p.get('url') || '';
+  if (level === 'medium') {
+    var b = document.getElementById('contBtn');
+    b.style.display = 'inline-block';
+    b.onclick = function () { location.href = target; };
+  }
+  if (host && (level === 'high' || level === 'medium')) {
+    var ab = document.getElementById('allowBtn');
+    ab.style.display = 'inline-block';
+    ab.onclick = function () {
+      try {
+        chrome.runtime.sendMessage({ type: 'allowHost', host: host }, function () { location.href = target; });
+        setTimeout(function () { location.href = target; }, 300);
+      } catch (e) { location.href = target; }
+    };
+  }
+</script>
+</body>
+</html>

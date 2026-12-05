@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "银狐卫士",
+  "version": "2.0.0",
+  "description": "防御银狐木马病毒及同类钓鱼/木马网站，五级风险评级，精准低误报。",
+  "permissions": ["webNavigation", "webRequest", "storage", "notifications", "tabs"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["lib/domain-utils.js", "rules/threat-data.js", "lib/detector.js", "content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["blocked.html", "icons/*"], "matches": ["<all_urls>"] }
+  ],
+  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'self'" }
+}
